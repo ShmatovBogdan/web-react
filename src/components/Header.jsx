@@ -1,15 +1,22 @@
+import { NavLink } from "react-router";
 import { useTheme } from "../context/ThemeContext";
 
-export default function Header({ labName, isHome, isAbout, isContacts, onNavigate }) {
+export default function Header({ labName }) {
   const { theme, toggleTheme } = useTheme();
   const isDark = theme === 'dark';
 
-  const handleLinkClick = (e, page) => {
-    e.preventDefault();
-    if (onNavigate) {
-      onNavigate(page);
+  const baseClass = "nav__link";
+
+  function getNavLinkClass({ isActive, isPending }) {
+    let classes = baseClass;
+    if (isPending) {
+      classes += " nav__link--pending";
     }
-  };
+    if (isActive) {
+      classes += " nav__link--active";
+    }
+    return classes;
+  }
 
   return (
     <header className="header flex flex-wrap items-center justify-between gap-4 bg-header px-6 py-4 text-header-text">
@@ -20,31 +27,29 @@ export default function Header({ labName, isHome, isAbout, isContacts, onNavigat
         <nav className="navigation" aria-label="Головна навігація">
           <ul className="navigation__list flex flex-wrap items-center gap-5">
             <li>
-              <a
-                href="/index.html"
-                aria-current={isHome ? 'page' : undefined}
-                onClick={(e) => handleLinkClick(e, 'home')}
+              <NavLink
+                to="/"
+                end
+                className={getNavLinkClass}
               >
                 Головна
-              </a>
+              </NavLink>
             </li>
             <li>
-              <a
-                href="/about.html"
-                aria-current={isAbout ? 'page' : undefined}
-                onClick={(e) => handleLinkClick(e, 'about')}
+              <NavLink
+                to="/about"
+                className={getNavLinkClass}
               >
                 Про нас
-              </a>
+              </NavLink>
             </li>
             <li>
-              <a
-                href="/contacts.html"
-                aria-current={isContacts ? 'page' : undefined}
-                onClick={(e) => handleLinkClick(e, 'contacts')}
+              <NavLink
+                to="/contacts"
+                className={getNavLinkClass}
               >
                 Контакти
-              </a>
+              </NavLink>
             </li>
           </ul>
         </nav>
