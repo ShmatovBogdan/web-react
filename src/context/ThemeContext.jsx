@@ -13,9 +13,9 @@ export function ThemeProvider({ children, initial = 'light' })
             data-theme={theme}
             className={`app-theme-root ${theme === 'dark' ? 'dark' : ''}`}
         >
-            <ThemeContext.Provider value={value}>
+            <ThemeContext value={value}>
                 {children}
-            </ThemeContext.Provider>
+            </ThemeContext>
         </div>
     );
 }

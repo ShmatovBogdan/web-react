@@ -4,7 +4,8 @@ import EmployeeCard from '../components/EmployeeCard.jsx';
 
 const ENDPOINT = 'https://jsonplaceholder.typicode.com/users';
 
-export default function About() {
+export default function About() 
+{
   const { data, loading, error } = useFetchEmployees(ENDPOINT);
   const [q, setQ] = useState('');
 
