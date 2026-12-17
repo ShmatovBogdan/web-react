@@ -4,8 +4,10 @@ import Sidenav from "./components/Sidenav";
 import Footer from "./components/Footer";
 import Home from "./pages/Home";
 import About from "./pages/About";
+import Contacts from "./pages/Contacts";
 
-export default function App() {
+export default function App() 
+{
   const [page, setPage] = useState("home");
 
   return (
@@ -22,9 +24,7 @@ export default function App() {
         <main className="main flex-1 min-w-0 p-6 bg-background transition-colors duration-200">
           {page === "home" && <Home />}
           {page === "about" && <About />}
-          {page === "contacts" && (
-            <h2 className="text-2xl font-bold text-text">Контакти</h2>
-          )}
+          {page === "contacts" && <Contacts />}
         </main>
       </div>
       <Footer />
