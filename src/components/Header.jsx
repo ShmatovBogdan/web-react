@@ -1,9 +1,17 @@
+import { useEffect } from "react";
 import { NavLink } from "react-router";
-import { useTheme } from "../context/ThemeContext";
+import { useSelector, useDispatch } from "react-redux";
+import { toggleTheme } from "../features/theme/themeSlice";
 
 export default function Header({ labName }) {
-  const { theme, toggleTheme } = useTheme();
-  const isDark = theme === 'dark';
+  const mode = useSelector((state) => state.theme.mode);
+  const dispatch = useDispatch();
+  const isDark = mode === 'dark';
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = mode;
+    document.documentElement.classList.toggle('dark', mode === 'dark');
+  }, [mode]);
 
   const baseClass = "nav__link";
 
@@ -55,7 +63,7 @@ export default function Header({ labName }) {
         </nav>
         <button
           type="button"
-          onClick={toggleTheme}
+          onClick={() => dispatch(toggleTheme())}
           aria-label="Змінити тему"
           aria-pressed={isDark}
           title="Змінити тему"

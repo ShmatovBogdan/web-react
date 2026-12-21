@@ -1,24 +1,33 @@
-import { useState, useMemo } from 'react';
-import { useFetchEmployees } from '../hooks/useFetchEmployees.js';
+import { useState, useMemo, useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { fetchEmployees } from '../features/employees/employeesThunks.js';
 import EmployeeCard from '../components/EmployeeCard.jsx';
 
-const ENDPOINT = 'https://jsonplaceholder.typicode.com/users';
-
-export default function About() 
-{
-  const { data, loading, error } = useFetchEmployees(ENDPOINT);
+export default function About() {
+  const dispatch = useDispatch();
+  const { items, status, error } = useSelector((state) => state.employees);
   const [q, setQ] = useState('');
 
+  useEffect(() => {
+    if (status === 'idle') {
+      dispatch(fetchEmployees());
+    }
+  }, [status, dispatch]);
+
   const list = useMemo(() => {
-    const items = Array.isArray(data) ? data : [];
-    if (!q) return items;
+    const data = Array.isArray(items) ? items : [];
+    if (!q) return data;
     const n = q.toLowerCase();
-    return items.filter(
+    return data.filter(
       (u) =>
         u.name.toLowerCase().includes(n) ||
         (u.company?.name || '').toLowerCase().includes(n)
     );
-  }, [data, q]);
+  }, [items, q]);
+
+  const loading = status === 'loading';
+  const hasError = status === 'failed' && error;
+  const noData = status === 'succeeded' && Array.isArray(list) && list.length === 0;
 
   return (
     <main className="w-full min-h-full bg-background text-text transition-colors duration-200">
@@ -40,7 +49,7 @@ export default function About()
           Завантаження списку співробітників...
         </p>
       )}
-      {error && (
+      {!loading && hasError && (
         <div
           role="alert"
           className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-500"
@@ -48,12 +57,12 @@ export default function About()
           Помилка завантаження: {error}
         </div>
       )}
-      {!loading && !error && list.length === 0 && (
+      {!loading && !hasError && noData && (
         <p className="py-8 text-center text-muted">
           Співробітників за вашим запитом не знайдено.
         </p>
       )}
-      {!loading && !error && list.length > 0 && (
+      {!loading && !hasError && Array.isArray(list) && list.length > 0 && (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((user) => (
             <EmployeeCard key={user.id} user={user} />
